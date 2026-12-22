@@ -135,7 +135,9 @@ public static unsafe partial class WindowExtensions
     ///  Gets the font currently set for the window, if any.
     /// </summary>
     /// <param name="window">The target window.</param>
-    /// <returns>The currently associated font handle, or <see cref="HFONT.Null"/>.</returns>
+    /// <returns>
+    ///  The borrowed associated font handle, or <see cref="HFONT.Null"/>. Do not delete the borrowed reference.
+    /// </returns>
     public static HFONT GetFontHandle<T>(this T window) where T : IHandle<HWND>
     {
         HFONT font = new(window.SendMessage(MessageType.GetFont));
@@ -254,6 +256,11 @@ public static unsafe partial class WindowExtensions
     /// </summary>
     /// <param name="window">The target window.</param>
     /// <param name="font">The font handle to assign.</param>
+    /// <remarks>
+    ///  <para>
+    ///   This message borrows the font. The caller retains ownership and must keep it alive while the window uses it.
+    ///  </para>
+    /// </remarks>
     /// <returns>The message result from <see cref="MessageType.SetFont"/> processing.</returns>
     public static LRESULT SetFontHandle<T>(this T window, HFONT font)
         where T : IHandle<HWND>

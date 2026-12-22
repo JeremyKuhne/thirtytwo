@@ -3,14 +3,44 @@
 
 using System.ComponentModel;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using Windows.Win32;
 using Windows.Win32.Foundation;
+using Windows.Win32.Graphics.Direct2D;
+using Windows.Win32.Graphics.Direct2D.Common;
+using Windows.Win32.Graphics.Gdi;
 
 namespace Windows;
 
 [TestClass]
 public class WindowTests
 {
+    [STATestMethod]
+    public void Dispose_DoesNotDeleteSharedDefaultFontUsedByOtherWindows()
+    {
+        using Window first = new(new Rectangle(0, 0, 100, 100));
+        HFONT font = first.GetFontHandle();
+        font.GetLogicalFont().lfHeight.Should().NotBe(0);
+        using (Window second = new(new Rectangle(0, 0, 100, 100)))
+        {
+            second.GetFontHandle().Should().Be(font);
+        }
+
+        font.GetLogicalFont().lfHeight.Should().NotBe(0);
+    }
+
+    [STATestMethod]
+    public void Dispose_DoesNotTakeOwnershipOfCallerFontPassedThroughSetFontMessage()
+    {
+        using HFONT font = HFONT.CreateFont(typeface: "Segoe UI", height: -16);
+        using (Window window = new(new Rectangle(0, 0, 100, 100)))
+        {
+            window.SetFontHandle(font);
+        }
+
+        font.GetLogicalFont().lfHeight.Should().Be(-16);
+    }
+
     [STATestMethod]
     public unsafe void Dispose_CreatedWindow_ClearsHandleAndLookup()
     {
@@ -269,6 +299,51 @@ public class WindowTests
         action.Should().ThrowExactly<Win32Exception>();
     }
 
+    [STATestMethod]
+    public void Paint_OnPaintThrows_NextPaintSucceeds()
+    {
+        using FailingPaintWindow window = new();
+        window.PaintAction = static _ => throw new InvalidOperationException("Paint failed.");
+        window.Invoking(static w => w.Paint()).Should().ThrowExactly<InvalidOperationException>();
+
+        int paintCount = 0;
+        window.PaintAction = _ => paintCount++;
+        window.Invoking(static w => w.Paint()).Should().NotThrow();
+
+        paintCount.Should().Be(1);
+    }
+
+    [STATestMethod]
+    public unsafe void Paint_OnPaintThrowsWithUnbalancedClip_PreservesOriginalException()
+    {
+        using FailingPaintWindow window = new();
+        window.PaintAction = static target =>
+        {
+            D2D_RECT_F clip = new() { right = 10, bottom = 10 };
+            target.Pointer->PushAxisAlignedClip(&clip, D2D1_ANTIALIAS_MODE.D2D1_ANTIALIAS_MODE_ALIASED);
+            throw new InvalidOperationException("Paint failed.");
+        };
+
+        window.Invoking(static w => w.Paint()).Should().ThrowExactly<InvalidOperationException>()
+            .WithMessage("Paint failed.");
+
+        window.PaintAction = null;
+        window.Invoking(static w => w.Paint()).Should().NotThrow();
+    }
+
+    [STATestMethod]
+    public unsafe void Paint_UnbalancedClipWithoutException_ReportsEndDrawFailure()
+    {
+        using FailingPaintWindow window = new();
+        window.PaintAction = static target =>
+        {
+            D2D_RECT_F clip = new() { right = 10, bottom = 10 };
+            target.Pointer->PushAxisAlignedClip(&clip, D2D1_ANTIALIAS_MODE.D2D1_ANTIALIAS_MODE_ALIASED);
+        };
+
+        window.Invoking(static w => w.Paint()).Should().Throw<COMException>();
+    }
+
     private sealed class DpiTrackingWindow(Rectangle bounds) : Window(bounds)
     {
         internal uint OldDpi { get; private set; }
@@ -284,6 +359,23 @@ public class WindowTests
             DpiChangeCount++;
             base.OnDpiChanged(oldDpi, newDpi);
         }
+    }
+
+    private sealed class FailingPaintWindow()
+        : Window(new Rectangle(0, 0, 100, 100), features: Features.EnableDirect2d)
+    {
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        internal Action<HwndRenderTarget>? PaintAction { get; set; }
+
+        // Invoke the managed procedure directly so that exceptions don't have to cross native frames.
+        internal void Paint()
+            => ((WindowProcedure)((Window)this).TestAccessor.Dynamic._windowProcedure)(
+                Handle,
+                (uint)MessageType.Paint,
+                default,
+                default);
+
+        protected override void OnPaint() => PaintAction?.Invoke(RenderTarget);
     }
 
     private sealed class WindowClassTrackingWindow : Window
