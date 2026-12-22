@@ -437,6 +437,7 @@ UpdateWindow
 USER_DEFAULT_SCREEN_DPI
 VARIANT_*
 VIRTUAL_KEY
+WaitForSingleObject
 WICComponentEnumerateOptions
 WIN32_ERROR
 WINDOWPOS
