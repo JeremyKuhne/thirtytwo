@@ -74,13 +74,13 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
 
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
-            return _childHandler?.get_accDescription(varChild, pszDescription) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accDescription(varChild, pszDescription) ?? HRESULT.S_FALSE;
         }
 
         if (Description is not { } description)
         {
             *pszDescription = default;
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         *pszDescription = new(description);
@@ -105,7 +105,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
             *pvarRole = VARIANT.Empty;
-            return _childHandler?.get_accRole(varChild, pvarRole) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accRole(varChild, pvarRole) ?? HRESULT.S_FALSE;
         }
 
         // For OBJID_WINDOW this is ROLE_SYSTEM_WINDOW. For OBJID_CLIENT this is ROLE_SYSTEM_CLIENT.
@@ -141,7 +141,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
             *pvarState = VARIANT.Empty;
-            return _childHandler?.get_accRole(varChild, pvarState) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accRole(varChild, pvarState) ?? HRESULT.S_FALSE;
         }
 
         *pvarState = (VARIANT)(int)State;
@@ -166,13 +166,13 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
             *pszHelp = default;
-            return _childHandler?.get_accHelp(varChild, pszHelp) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accHelp(varChild, pszHelp) ?? HRESULT.S_FALSE;
         }
 
         if (Help is not { } help)
         {
             *pszHelp = default;
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         *pszHelp = new(help);
@@ -185,7 +185,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
     HRESULT IAccessible.Interface.get_accHelpTopic(BSTR* pszHelpFile, VARIANT varChild, int* pidTopic)
     {
         // Docs list this method as depreciated and state that it should not be used.
-        return PInvoke.DISP_E_MEMBERNOTFOUND;
+        return HRESULT.DISP_E_MEMBERNOTFOUND;
     }
 
     HRESULT IAccessible.Interface.get_accKeyboardShortcut(VARIANT varChild, BSTR* pszKeyboardShortcut)
@@ -203,13 +203,13 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
             *pszKeyboardShortcut = default;
-            return _childHandler?.get_accKeyboardShortcut(varChild, pszKeyboardShortcut) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accKeyboardShortcut(varChild, pszKeyboardShortcut) ?? HRESULT.S_FALSE;
         }
 
         if (KeyboardShortcut is not { } shortcut)
         {
             *pszKeyboardShortcut = default;
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         *pszKeyboardShortcut = new(shortcut);
@@ -234,13 +234,13 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
             *pszDefaultAction = default;
-            return _childHandler?.get_accDefaultAction(varChild, pszDefaultAction) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accDefaultAction(varChild, pszDefaultAction) ?? HRESULT.S_FALSE;
         }
 
         if (DefaultAction is not { } action)
         {
             *pszDefaultAction = default;
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         *pszDefaultAction = new(action);
@@ -264,13 +264,13 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
 
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
-            return _childHandler?.accLocation(pxLeft, pyTop, pcxWidth, pcyHeight, varChild) ?? PInvoke.S_FALSE;
+            return _childHandler?.accLocation(pxLeft, pyTop, pcxWidth, pcyHeight, varChild) ?? HRESULT.S_FALSE;
         }
 
         Rectangle bounds = Bounds;
         if (bounds == InvalidBounds)
         {
-            return PInvoke.DISP_E_MEMBERNOTFOUND;
+            return HRESULT.DISP_E_MEMBERNOTFOUND;
         }
 
         *pxLeft = bounds.Left;
@@ -385,7 +385,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
 
         if (!Navigate(navDir, (int)varStart, out VARIANT result))
         {
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         *pvarEndUpAt = result;
@@ -437,7 +437,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
 
         *ppdispChild = GetChild((int)varChild);
 
-        return *ppdispChild is null ? PInvoke.S_FALSE : HRESULT.S_OK;
+        return *ppdispChild is null ? HRESULT.S_FALSE : HRESULT.S_OK;
     }
 
     /// <summary>
@@ -462,7 +462,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         // For OBJID_CLIENT this is the result of WM_GETOBJECT with OBJID_WINDOW
 
         *ppdispParent = GetParent();
-        return *ppdispParent is null ? PInvoke.S_FALSE : HRESULT.S_OK;
+        return *ppdispParent is null ? HRESULT.S_FALSE : HRESULT.S_OK;
     }
 
     /// <summary>
@@ -503,7 +503,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         }
 
         *pvarChild = HitTest(new(xLeft, yTop));
-        return pvarChild->vt == VARENUM.VT_EMPTY ? PInvoke.S_FALSE : HRESULT.S_OK;
+        return pvarChild->vt == VARENUM.VT_EMPTY ? HRESULT.S_FALSE : HRESULT.S_OK;
     }
 
     /// <summary>
@@ -537,10 +537,10 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
 
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
-            return _childHandler?.accDoDefaultAction(varChild) ?? PInvoke.S_FALSE;
+            return _childHandler?.accDoDefaultAction(varChild) ?? HRESULT.S_FALSE;
         }
 
-        return !DoDefaultAction() ? PInvoke.DISP_E_MEMBERNOTFOUND : HRESULT.S_OK;
+        return !DoDefaultAction() ? HRESULT.DISP_E_MEMBERNOTFOUND : HRESULT.S_OK;
     }
 
     /// <inheritdoc cref="IAccessibleObject.DoDefaultAction"/>
@@ -563,13 +563,13 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
             *pszName = default;
-            return _childHandler?.get_accName(varChild, pszName) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accName(varChild, pszName) ?? HRESULT.S_FALSE;
         }
 
         if (Name is not { } name)
         {
             *pszName = default;
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         *pszName = new(name);
@@ -579,7 +579,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
     HRESULT IAccessible.Interface.put_accName(VARIANT varChild, BSTR szName)
     {
         // No longer supported and should return E_NOTIMPL per documentation.
-        return PInvoke.E_NOTIMPL;
+        return HRESULT.E_NOTIMPL;
     }
 
     /// <inheritdoc cref="IAccessibleObject.Name"/>
@@ -600,13 +600,13 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
             *pszValue = default;
-            return _childHandler?.get_accValue(varChild, pszValue) ?? PInvoke.S_FALSE;
+            return _childHandler?.get_accValue(varChild, pszValue) ?? HRESULT.S_FALSE;
         }
 
         if (GetValue() is not { } value)
         {
             *pszValue = default;
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         *pszValue = new(value);
@@ -622,10 +622,10 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
 
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
-            return _childHandler?.put_accValue(varChild, szValue) ?? PInvoke.S_FALSE;
+            return _childHandler?.put_accValue(varChild, szValue) ?? HRESULT.S_FALSE;
         }
 
-        return !SetValue(szValue) ? PInvoke.S_FALSE : HRESULT.S_OK;
+        return !SetValue(szValue) ? HRESULT.S_FALSE : HRESULT.S_OK;
     }
 
     /// <inheritdoc cref="IAccessibleObject.GetValue"/>
@@ -645,7 +645,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         // OBJID_CLIENT returns OBJID_SELF or OBJID_WINDOW through AccessibleObjectFromWindow for child windows.
 
         *pvarChild = GetFocus();
-        return pvarChild->IsEmpty ? PInvoke.S_FALSE : HRESULT.S_OK;
+        return pvarChild->IsEmpty ? HRESULT.S_FALSE : HRESULT.S_OK;
     }
 
     /// <summary>
@@ -668,7 +668,7 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
         if (!SupportsSelection)
         {
             // Per documentation
-            return PInvoke.DISP_E_MEMBERNOTFOUND;
+            return HRESULT.DISP_E_MEMBERNOTFOUND;
         }
 
         // OBJID_WINDOW and OBJID_CLIENT both return S_FALSE for this. This is meant for things like listbox and
@@ -687,10 +687,10 @@ public unsafe abstract class AccessibleBase : AccessibleDispatch, IAccessible.In
 
         if ((int)varChild != PInvoke.CHILDID_SELF)
         {
-            return _childHandler?.accSelect(flagsSelect, varChild) ?? PInvoke.S_FALSE;
+            return _childHandler?.accSelect(flagsSelect, varChild) ?? HRESULT.S_FALSE;
         }
 
-        return !SupportsSelection ? PInvoke.DISP_E_MEMBERNOTFOUND : SetSelection((SelectionFlags)flagsSelect);
+        return !SupportsSelection ? HRESULT.DISP_E_MEMBERNOTFOUND : SetSelection((SelectionFlags)flagsSelect);
     }
 
     /// <summary>

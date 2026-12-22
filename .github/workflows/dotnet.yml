@@ -20,8 +20,9 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: '10.0.x'
-        dotnet-quality: 'preview'
+        dotnet-version: |
+          10.0.x
+          11.0.x
     - name: Restore dependencies
       run: dotnet restore
     - name: Install Windows App Runtime
@@ -82,7 +83,9 @@ jobs:
         New-Item -ItemType Directory -Force -Path $resultsDir | Out-Null
 
         dotnet test -c Release --no-build `
+          --max-parallel-test-modules 1 `
           --results-directory "$resultsDir" `
+          --results-directory-layout per-module `
           --report-trx
     - name: Upload raw logs
       if: always()

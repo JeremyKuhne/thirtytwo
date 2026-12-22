@@ -46,5 +46,5 @@ public unsafe abstract class DotNetDispatch :
 
     // .NET always returns true for ISupportErrorInfo, this would only be relevant for our manual CCWs if we populated
     // IErrorInfo via Win32's SetErrorInfo().
-    HRESULT ISupportErrorInfo.Interface.InterfaceSupportsErrorInfo(Guid* riid) => PInvoke.S_FALSE;
+    HRESULT ISupportErrorInfo.Interface.InterfaceSupportsErrorInfo(Guid* riid) => HRESULT.S_FALSE;
 }

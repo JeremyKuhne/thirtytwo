@@ -27,7 +27,7 @@ public unsafe partial class FileDialog
             {
                 AcceptEventArgs args = new();
                 clicked.Invoke(_dialog, args);
-                return args.Accept ? HRESULT.S_OK : PInvoke.S_FALSE;
+                return args.Accept ? HRESULT.S_OK : HRESULT.S_FALSE;
             }
 
             return HRESULT.S_OK;

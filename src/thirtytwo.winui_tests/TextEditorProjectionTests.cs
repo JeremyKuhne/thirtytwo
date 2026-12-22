@@ -2,7 +2,7 @@
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using System.Reflection;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.UI.Xaml.Media;
 using Touki.TestSupport;
 using XamlCandidateWindowAlignment = Microsoft.UI.Xaml.Controls.CandidateWindowAlignment;

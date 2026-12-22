@@ -44,7 +44,7 @@ public sealed unsafe partial class ProcessInfo
                 (uint)_buffer.Length,
                 &length);
 
-            if (status == PInvoke.STATUS_INFO_LENGTH_MISMATCH)
+            if (status == NTSTATUS.STATUS_INFO_LENGTH_MISMATCH)
             {
                 _buffer = GC.AllocateUninitializedArray<byte>((int)length, pinned: true);
                 continue;

@@ -58,7 +58,7 @@ public static unsafe partial class Registry
                 bufferSizeInBytes,
                 &length);
 
-            if (status == PInvoke.STATUS_BUFFER_TOO_SMALL || status == PInvoke.STATUS_BUFFER_OVERFLOW)
+            if (status == NTSTATUS.STATUS_BUFFER_TOO_SMALL || status == NTSTATUS.STATUS_BUFFER_OVERFLOW)
             {
                 int requiredCharacterCapacity = checked((int)(((ulong)length + sizeof(char) - 1) / sizeof(char)));
                 buffer.EnsureCapacity(requiredCharacterCapacity);

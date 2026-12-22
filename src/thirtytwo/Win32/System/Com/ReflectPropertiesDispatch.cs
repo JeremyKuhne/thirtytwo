@@ -32,7 +32,7 @@ public unsafe abstract class ReflectPropertiesDispatch : UnknownDispatch
         }
 
         *pid = PInvoke.DISPID_UNKNOWN;
-        return PInvoke.DISP_E_UNKNOWNNAME;
+        return HRESULT.DISP_E_UNKNOWNNAME;
     }
 
     /// <inheritdoc/>
@@ -45,7 +45,7 @@ public unsafe abstract class ReflectPropertiesDispatch : UnknownDispatch
         }
 
         *pbstrName = default;
-        return PInvoke.DISP_E_UNKNOWNNAME;
+        return HRESULT.DISP_E_UNKNOWNNAME;
     }
 
     /// <inheritdoc/>
@@ -58,7 +58,7 @@ public unsafe abstract class ReflectPropertiesDispatch : UnknownDispatch
         }
 
         *pid = PInvoke.DISPID_UNKNOWN;
-        return PInvoke.S_FALSE;
+        return HRESULT.S_FALSE;
     }
 
     /// <inheritdoc/>
@@ -81,6 +81,6 @@ public unsafe abstract class ReflectPropertiesDispatch : UnknownDispatch
         }
 
         properties = default;
-        return PInvoke.DISP_E_UNKNOWNNAME;
+        return HRESULT.DISP_E_UNKNOWNNAME;
     }
 }

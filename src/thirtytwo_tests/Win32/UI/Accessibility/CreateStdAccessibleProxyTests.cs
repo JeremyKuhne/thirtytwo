@@ -16,30 +16,16 @@ public unsafe class CreateStdAccessibleProxyTests
     public void CreateStdAccessibleProxy_Button()
     {
         using Window window = new(Window.DefaultBounds);
-        HRESULT hr = PInvoke.CreateStdAccessibleProxy(
-            window.Handle,
-            "BUTTON",
-            (int)OBJECT_IDENTIFIER.OBJID_CLIENT,
-            IID.GetRef<IAccessible>(),
-            out void* ppvObject);
-
-        hr.Succeeded.Should().BeTrue();
-        using ComScope<IAccessible> accessible = new(ppvObject);
+        using ComScope<IAccessible> accessible = new(null);
+        CreateButtonProxy(window.Handle, accessible);
     }
 
     [STATestMethod]
     public void CreateStdAccessibleProxy_GetIdsOfNames()
     {
         using Window window = new(Window.DefaultBounds);
-        HRESULT hr = PInvoke.CreateStdAccessibleProxy(
-            window.Handle,
-            "BUTTON",
-            (int)OBJECT_IDENTIFIER.OBJID_CLIENT,
-            IID.GetRef<IAccessible>(),
-            out void* ppvObject);
-
-        hr.Succeeded.Should().BeTrue();
-        using ComScope<IAccessible> accessible = new(ppvObject);
+        using ComScope<IAccessible> accessible = new(null);
+        CreateButtonProxy(window.Handle, accessible);
         IDispatch* dispatch = (IDispatch*)accessible;
 
         // Get a member name, capitalized correctly
@@ -83,15 +69,8 @@ public unsafe class CreateStdAccessibleProxyTests
     public void CreateStdAccessibleProxy_GetTypeInfo()
     {
         using Window window = new(Window.DefaultBounds);
-        HRESULT hr = PInvoke.CreateStdAccessibleProxy(
-            window.Handle,
-            "BUTTON",
-            (int)OBJECT_IDENTIFIER.OBJID_CLIENT,
-            IID.GetRef<IAccessible>(),
-            out void* ppvObject);
-
-        hr.Succeeded.Should().BeTrue();
-        using ComScope<IAccessible> accessible = new(ppvObject);
+        using ComScope<IAccessible> accessible = new(null);
+        CreateButtonProxy(window.Handle, accessible);
         IDispatch* dispatch = (IDispatch*)accessible;
 
         dispatch->GetTypeInfoCount(out uint count);
@@ -131,6 +110,19 @@ public unsafe class CreateStdAccessibleProxyTests
         finally
         {
             typelib.Pointer->ReleaseTLibAttr(pLibAttr);
+        }
+    }
+
+    private static void CreateButtonProxy(HWND window, void** accessible)
+    {
+        fixed (char* className = "BUTTON")
+        {
+            PInvoke.CreateStdAccessibleProxy(
+                window,
+                className,
+                (int)OBJECT_IDENTIFIER.OBJID_CLIENT,
+                IID.Get<IAccessible>(),
+                accessible).Succeeded.Should().BeTrue();
         }
     }
 }

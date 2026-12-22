@@ -75,7 +75,7 @@ public static unsafe class ComExtensions
 
             if (ccw is null)
             {
-                result = PInvoke.E_NOINTERFACE;
+                result = HRESULT.E_NOINTERFACE;
                 return null;
             }
 
@@ -206,7 +206,7 @@ public static unsafe class ComExtensions
 
                 if (hr.Failed)
                 {
-                    Debug.Assert(hr == PInvoke.E_NOINTERFACE);
+                    Debug.Assert(hr == HRESULT.E_NOINTERFACE);
                     return null;
                 }
 

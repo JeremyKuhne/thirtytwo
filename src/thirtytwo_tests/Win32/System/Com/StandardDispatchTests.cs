@@ -49,8 +49,8 @@ public unsafe class StandardDispatchTests
 
     public class OleWindow : IOleWindow.Interface, IManagedWrapper<IOleWindow>
     {
-        HRESULT IOleWindow.Interface.GetWindow(HWND* phwnd) => PInvoke.E_NOTIMPL;
-        HRESULT IOleWindow.Interface.ContextSensitiveHelp(BOOL fEnterMode) => PInvoke.E_NOTIMPL;
+        HRESULT IOleWindow.Interface.GetWindow(HWND* phwnd) => HRESULT.E_NOTIMPL;
+        HRESULT IOleWindow.Interface.ContextSensitiveHelp(BOOL fEnterMode) => HRESULT.E_NOTIMPL;
     }
 
     [TestMethod]
@@ -92,7 +92,7 @@ public unsafe class StandardDispatchTests
 
         VARDESC* vardesc;
         hr = typeInfo.Pointer->GetVarDesc(1, &vardesc);
-        hr.Should().Be(PInvoke.TYPE_E_ELEMENTNOTFOUND);
+        hr.Should().Be(HRESULT.TYPE_E_ELEMENTNOTFOUND);
 
         FUNCDESC* funcdesc;
         hr = typeInfo.Pointer->GetFuncDesc(0, &funcdesc);

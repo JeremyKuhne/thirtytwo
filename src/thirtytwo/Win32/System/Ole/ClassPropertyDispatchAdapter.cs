@@ -143,8 +143,8 @@ public unsafe partial class ClassPropertyDispatchAdapter
     /// <returns>
     ///  <see cref="HRESULT.S_OK"/> on success, or the corresponding COM error such as
     ///  <see cref="HRESULT.E_INVALIDARG"/>, <see cref="HRESULT.E_POINTER"/>,
-    ///  <see cref="PInvoke.DISP_E_MEMBERNOTFOUND"/>, <see cref="PInvoke.DISP_E_BADPARAMCOUNT"/>,
-    ///  <see cref="PInvoke.DISP_E_NONAMEDARGS"/>, or <see cref="PInvoke.DISP_E_PARAMNOTFOUND"/>.
+    ///  <see cref="HRESULT.DISP_E_MEMBERNOTFOUND"/>, <see cref="HRESULT.DISP_E_BADPARAMCOUNT"/>,
+    ///  <see cref="HRESULT.DISP_E_NONAMEDARGS"/>, or <see cref="HRESULT.DISP_E_PARAMNOTFOUND"/>.
     /// </returns>
     public HRESULT Invoke(
         int dispId,
@@ -155,7 +155,7 @@ public unsafe partial class ClassPropertyDispatchAdapter
     {
         if (!_members.TryGetValue(dispId, out var entry))
         {
-            return PInvoke.DISP_E_MEMBERNOTFOUND;
+            return HRESULT.DISP_E_MEMBERNOTFOUND;
         }
 
         if (!CanInvoke(entry, flags))
@@ -184,13 +184,13 @@ public unsafe partial class ClassPropertyDispatchAdapter
         {
             if (parameters->cArgs != 1)
             {
-                return PInvoke.DISP_E_BADPARAMCOUNT;
+                return HRESULT.DISP_E_BADPARAMCOUNT;
             }
 
             if (parameters->cNamedArgs != 1
                 || *parameters->rgdispidNamedArgs != PInvoke.DISPID_PROPERTYPUT)
             {
-                return PInvoke.DISP_E_PARAMNOTFOUND;
+                return HRESULT.DISP_E_PARAMNOTFOUND;
             }
 
             try
@@ -207,12 +207,12 @@ public unsafe partial class ClassPropertyDispatchAdapter
         {
             if (parameters->cNamedArgs != 0)
             {
-                return PInvoke.DISP_E_NONAMEDARGS;
+                return HRESULT.DISP_E_NONAMEDARGS;
             }
 
             if (parameters->cArgs != 0)
             {
-                return PInvoke.DISP_E_BADPARAMCOUNT;
+                return HRESULT.DISP_E_BADPARAMCOUNT;
             }
 
             if (result is null)

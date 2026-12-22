@@ -147,7 +147,7 @@ public unsafe class ComTests
             else
             {
                 *ppvObject = null;
-                return PInvoke.E_NOINTERFACE;
+                return HRESULT.E_NOINTERFACE;
             }
 
             Lifetime<UnknownVtable, IUnkownTest>.AddRef(@this);

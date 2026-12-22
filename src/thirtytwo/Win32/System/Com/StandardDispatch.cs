@@ -67,7 +67,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
         if (iTInfo != 0)
         {
             *ppTInfo = null;
-            return PInvoke.DISP_E_BADINDEX;
+            return HRESULT.DISP_E_BADINDEX;
         }
 
         _typeInfo->AddRef();
@@ -81,7 +81,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
         // This must bee IID_NULL
         if (riid != IID.Empty())
         {
-            return PInvoke.DISP_E_UNKNOWNINTERFACE;
+            return HRESULT.DISP_E_UNKNOWNINTERFACE;
         }
 
         return _typeInfo->GetIDsOfNames(rgszNames, cNames, rgDispId);
@@ -101,7 +101,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
         // This must bee IID_NULL
         if (riid != IID.Empty())
         {
-            return PInvoke.DISP_E_UNKNOWNINTERFACE;
+            return HRESULT.DISP_E_UNKNOWNINTERFACE;
         }
 
         HRESULT hr = MapDotNetHRESULTs(Invoke(
@@ -114,7 +114,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
             serviceProvider: null,
             pArgErr));
 
-        if (hr != PInvoke.DISP_E_MEMBERNOTFOUND)
+        if (hr != HRESULT.DISP_E_MEMBERNOTFOUND)
         {
             return hr;
         }
@@ -161,7 +161,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
     ///   </see>
     ///  </para>
     /// </remarks>
-    protected virtual HRESULT GetDispID(BSTR bstrName, uint grfdex, int* pid) => PInvoke.DISP_E_UNKNOWNNAME;
+    protected virtual HRESULT GetDispID(BSTR bstrName, uint grfdex, int* pid) => HRESULT.DISP_E_UNKNOWNNAME;
 
     /// <inheritdoc cref="IDispatchEx.Interface.GetMemberName(int, BSTR*)"/>
     HRESULT IDispatchEx.Interface.GetMemberName(int id, BSTR* pbstrName)
@@ -181,7 +181,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
     ///   </see>
     ///  </para>
     /// </remarks>
-    protected virtual HRESULT GetMemberName(int id, BSTR* pbstrName) => PInvoke.DISP_E_UNKNOWNNAME;
+    protected virtual HRESULT GetMemberName(int id, BSTR* pbstrName) => HRESULT.DISP_E_UNKNOWNNAME;
 
     /// <inheritdoc cref="IDispatchEx.Interface.GetNextDispID(uint, int, int*)"/>
     HRESULT IDispatchEx.Interface.GetNextDispID(uint grfdex, int id, int* pid)
@@ -206,7 +206,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
     /// </param>
     /// <param name="pid">The next dispatch id.</param>
     /// <returns>The next dispatch id, or <see cref="Interop.S_FALSE"/> if there are no more.</returns>
-    protected virtual HRESULT GetNextDispID(uint grfdex, int id, int* pid) => PInvoke.S_FALSE;
+    protected virtual HRESULT GetNextDispID(uint grfdex, int id, int* pid) => HRESULT.S_FALSE;
 
     /// <inheritdoc cref="IDispatchEx.Interface.InvokeEx(int, uint, ushort, DISPPARAMS*, VARIANT*, EXCEPINFO*, IServiceProvider*)"/>
     HRESULT IDispatchEx.Interface.InvokeEx(
@@ -228,7 +228,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
             pspCaller,
             argumentError: null));
 
-        if (hr != PInvoke.DISP_E_MEMBERNOTFOUND)
+        if (hr != HRESULT.DISP_E_MEMBERNOTFOUND)
         {
             return hr;
         }
@@ -250,7 +250,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
     /// <param name="serviceProvider">Optional caller service provider.</param>
     /// <param name="argumentError">Receives the argument index for conversion failures.</param>
     /// <returns>
-    ///  <see cref="PInvoke.DISP_E_MEMBERNOTFOUND"/> by default, allowing fallback to the backing
+    ///  <see cref="HRESULT.DISP_E_MEMBERNOTFOUND"/> by default, allowing fallback to the backing
     ///  <see cref="ITypeInfo"/>.
     /// </returns>
     protected virtual HRESULT Invoke(
@@ -262,7 +262,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
         EXCEPINFO* exceptionInfo,
         IServiceProvider* serviceProvider,
         uint* argumentError)
-        => PInvoke.DISP_E_MEMBERNOTFOUND;
+        => HRESULT.DISP_E_MEMBERNOTFOUND;
 
     /// <inheritdoc cref="IDispatchEx.Interface.GetMemberProperties(int, uint, FDEX_PROP_FLAGS*)"/>
     HRESULT IDispatchEx.Interface.GetMemberProperties(int id, uint grfdexFetch, FDEX_PROP_FLAGS* pgrfdex)
@@ -302,16 +302,16 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
     protected virtual HRESULT GetMemberProperties(int dispId, out FDEX_PROP_FLAGS properties)
     {
         properties = default;
-        return PInvoke.E_NOTIMPL;
+        return HRESULT.E_NOTIMPL;
     }
 
     // .NET COM Interop returns E_NOTIMPL for these three.
 
     /// <inheritdoc cref="IDispatchEx.Interface.DeleteMemberByName(BSTR, uint)"/>
-    HRESULT IDispatchEx.Interface.DeleteMemberByName(BSTR bstrName, uint grfdex) => PInvoke.E_NOTIMPL;
+    HRESULT IDispatchEx.Interface.DeleteMemberByName(BSTR bstrName, uint grfdex) => HRESULT.E_NOTIMPL;
 
     /// <inheritdoc cref="IDispatchEx.Interface.DeleteMemberByDispID(int)"/>
-    HRESULT IDispatchEx.Interface.DeleteMemberByDispID(int id) => PInvoke.E_NOTIMPL;
+    HRESULT IDispatchEx.Interface.DeleteMemberByDispID(int id) => HRESULT.E_NOTIMPL;
 
     /// <inheritdoc cref="IDispatchEx.Interface.GetNameSpaceParent(IUnknown**)"/>
     HRESULT IDispatchEx.Interface.GetNameSpaceParent(IUnknown** ppunk)
@@ -322,7 +322,7 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
         }
 
         *ppunk = null;
-        return PInvoke.E_NOTIMPL;
+        return HRESULT.E_NOTIMPL;
     }
 
     /// <summary>
@@ -334,11 +334,11 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
     {
         if (hr == HRESULT.COR_E_OVERFLOW)
         {
-            return PInvoke.DISP_E_OVERFLOW;
+            return HRESULT.DISP_E_OVERFLOW;
         }
         else if (hr == HRESULT.COR_E_INVALIDOLEVARIANTTYPE)
         {
-            return PInvoke.DISP_E_BADVARTYPE;
+            return HRESULT.DISP_E_BADVARTYPE;
         }
         else if (hr == HRESULT.COR_E_ARGUMENT)
         {
@@ -346,11 +346,11 @@ public unsafe abstract class StandardDispatch : DisposableBase, IDispatchCcw.Int
         }
         else if (hr == HRESULT.COR_E_SAFEARRAYTYPEMISMATCH)
         {
-            return PInvoke.DISP_E_TYPEMISMATCH;
+            return HRESULT.DISP_E_TYPEMISMATCH;
         }
         else if (hr == HRESULT.COR_E_MISSINGMEMBER || hr == HRESULT.COR_E_MISSINGMETHOD)
         {
-            return PInvoke.DISP_E_MEMBERNOTFOUND;
+            return HRESULT.DISP_E_MEMBERNOTFOUND;
         }
 
         // .NET maps this, we would need to populate EXCEPINFO to do the same

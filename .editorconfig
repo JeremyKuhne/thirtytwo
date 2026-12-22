@@ -392,6 +392,10 @@ csharp_style_prefer_top_level_statements = true:silent
 # CS1591: Missing XML comment for publicly visible type or member
 dotnet_diagnostic.CS1591.severity = silent
 
+# Match the existing XML documentation severity for Touki's documentation rules.
+dotnet_diagnostic.TOUKI0025.severity = silent
+dotnet_diagnostic.TOUKI0026.severity = silent
+
 # CS1573: Parameter has no matching param tag in the XML comment (but other parameters do)
 dotnet_diagnostic.CS1573.severity = none
 csharp_style_prefer_local_over_anonymous_function = true:suggestion

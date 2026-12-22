@@ -55,7 +55,7 @@ public unsafe class RenderTarget : Resource, IPointer<ID2D1RenderTarget>
     public void EndDraw(out bool recreateTarget)
     {
         HRESULT result = Pointer->EndDraw(null, null);
-        if (result == PInvoke.D2DERR_RECREATE_TARGET)
+        if (result == HRESULT.D2DERR_RECREATE_TARGET)
         {
             recreateTarget = true;
         }

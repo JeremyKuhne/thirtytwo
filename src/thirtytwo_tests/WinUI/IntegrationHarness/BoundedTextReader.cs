@@ -21,14 +21,11 @@ internal sealed class BoundedTextReader
         _retained = new char[maximumLength];
     }
 
-    internal string Text
+    internal string GetText()
     {
-        get
+        lock (_lock)
         {
-            lock (_lock)
-            {
-                return new string(_retained, 0, _retainedLength);
-            }
+            return new string(_retained, 0, _retainedLength);
         }
     }
 

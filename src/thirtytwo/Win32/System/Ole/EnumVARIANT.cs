@@ -60,7 +60,7 @@ public unsafe abstract class EnumVARIANT : IEnumVARIANT.Interface, IManagedWrapp
             *pCeltFetched = fetched;
         }
 
-        return fetched == celt ? HRESULT.S_OK : PInvoke.S_FALSE;
+        return fetched == celt ? HRESULT.S_OK : HRESULT.S_FALSE;
     }
 
     /// <summary>
@@ -83,7 +83,7 @@ public unsafe abstract class EnumVARIANT : IEnumVARIANT.Interface, IManagedWrapp
     {
         if (celt > _count - _index)
         {
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         _index += (int)celt;

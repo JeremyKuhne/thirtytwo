@@ -15,7 +15,7 @@ internal sealed class XamlHostEventListener : EventListener
         {
             lock (_eventIds)
             {
-                return [.. _eventIds];
+                return Array.AsReadOnly(_eventIds.ToArray());
             }
         }
     }

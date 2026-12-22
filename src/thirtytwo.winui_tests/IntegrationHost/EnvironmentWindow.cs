@@ -473,11 +473,12 @@ internal sealed class EnvironmentWindow : Window
         XamlDataTemplate headerTemplate = new();
         _textBoxHost.Header = header;
         _textBoxHost.HeaderTemplate = headerTemplate;
-        _textBoxHost.InputScope =
+        WinUITextInputScopeName[] inputScopes =
         [
             WinUITextInputScopeName.EmailSmtpAddress,
             WinUITextInputScopeName.ChatWithoutEmoji
         ];
+        _textBoxHost.InputScope = inputScopes;
         _textBoxHost.Text = "plain";
         _textBoxHost.Select(0, _textBoxHost.Text.Length);
         _textBoxHost.SelectedText = "edited";
@@ -520,7 +521,7 @@ internal sealed class EnvironmentWindow : Window
             () => _textBoxHost.InputScope = null!,
             "The TextBox accepted a null input-scope list.");
         EnsureThrows<ArgumentOutOfRangeException>(
-            () => _textBoxHost.InputScope = [(WinUITextInputScopeName)2],
+            () => _textBoxHost.InputScope = (WinUITextInputScopeName[])[(WinUITextInputScopeName)2],
             "The TextBox accepted an unknown input-scope value.");
         Ensure(_textBoxHost.Text == "edited", "TextBox text did not round-trip.");
         Ensure(

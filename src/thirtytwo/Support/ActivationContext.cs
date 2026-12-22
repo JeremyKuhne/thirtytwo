@@ -83,7 +83,7 @@ internal unsafe class ActivationContext
 
         _activationContext = PInvoke.CreateActCtx(&actctxw);
 
-        if (_activationContext == PInvoke.INVALID_HANDLE_VALUE)
+        if (_activationContext == HANDLE.INVALID_HANDLE_VALUE)
         {
             Error.GetLastError().ThrowThirtyTwoException();
         }

@@ -56,7 +56,7 @@ public unsafe abstract class EnumUnknown : IEnumUnknown.Interface, IManagedWrapp
             *pceltFetched = fetched;
         }
 
-        return fetched == celt ? HRESULT.S_OK : PInvoke.S_FALSE;
+        return fetched == celt ? HRESULT.S_OK : HRESULT.S_FALSE;
     }
 
     /// <summary>
@@ -77,7 +77,7 @@ public unsafe abstract class EnumUnknown : IEnumUnknown.Interface, IManagedWrapp
     {
         if (celt > _count - _index)
         {
-            return PInvoke.S_FALSE;
+            return HRESULT.S_FALSE;
         }
 
         _index += (int)celt;

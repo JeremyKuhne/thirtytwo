@@ -19,8 +19,7 @@ public sealed record ApplicationColorPalette
     // -----------------
     //
     // The non-contrast palette follows the immutable theme resources shipped by Microsoft.WindowsAppSDK.WinUI
-    // 2.3.0. This repository references Microsoft.WindowsAppSDK 2.3.1, whose resolved dependency graph selects
-    // that WinUI component version. The source values are in lib/native/Microsoft.UI/Themes/generic.xaml. The
+    // 2.3.0. The source values are in lib/native/Microsoft.UI/Themes/generic.xaml. The
     // Default dictionary is the Dark theme and the Light dictionary is the Light theme.
     //
     // Sources:
