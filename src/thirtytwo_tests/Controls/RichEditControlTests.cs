@@ -105,6 +105,7 @@ public class RichEditControlTests
         [
             .. fonts.Families.Select(static family => family.Name).Where(static name => name.Length < 32)
         ];
+        typefaces.Should().NotBeEmpty();
 
         for (int round = 0; round < typefaces.Length; round++)
         {

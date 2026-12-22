@@ -18,7 +18,8 @@ public partial class RichEditControl : EditBase
     // lines, and the process can crash. SetFontSynchronized uses this to set one font at a time where it can.
     private static readonly Mutex s_setFontMutex = new();
 
-    // Far longer than setting a font takes. See SetFontSynchronized for why the wait is limited.
+    // Setting a font normally takes far less time than this, but can take longer in documents with millions of
+    // characters. Waiting threads then continue without the lock. See SetFontSynchronized for why the wait is limited.
     private const uint SetFontTimeoutMilliseconds = 1000;
 
     static RichEditControl()
