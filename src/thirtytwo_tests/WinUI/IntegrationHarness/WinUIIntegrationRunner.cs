@@ -4,6 +4,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Windows.Win32;
@@ -313,7 +314,7 @@ internal sealed class WinUIIntegrationRunner
             }
         }
 
-        string standardError = errorReader.Text;
+        string standardError = errorReader.GetText();
         string standardOutput = outputReader.StandardOutput;
         WinUIIntegrationEvent[] eventSnapshot = [.. outputReader.Events];
         List<string> protocolErrorSnapshot = [.. outputReader.ProtocolErrors];
@@ -583,32 +584,23 @@ internal sealed class WinUIIntegrationRunner
 
     private static string FindScenarioExecutable(WinUIIntegrationScenario scenario)
         => scenario <= WinUIIntegrationScenario.RawScrolling
-            ? FindExecutable("ControlHost", "ControlHost.exe")
-            : FindExecutable("IntegrationHost", "IntegrationHost.exe");
+            ? GetExecutablePath("ControlHost")
+            : GetExecutablePath("IntegrationHost");
 
-    private static string FindExecutable(string projectName, string executableName)
+    private static string GetExecutablePath(string projectName)
     {
-        DirectoryInfo artifacts = GetArtifactsDirectory();
-        string outputDirectory = Path.Join(
-            artifacts.FullName,
+        string targetFramework = typeof(WinUIIntegrationRunner).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Single(attribute => attribute.Key == "WinUIHostTargetFramework").Value
+            ?? throw new InvalidOperationException("The WinUI host target framework is unavailable.");
+        return Path.Join(
+            GetArtifactsDirectory().FullName,
             "x64",
             GetConfigurationName(),
-            projectName);
-        if (!Directory.Exists(outputDirectory))
-        {
-            throw new DirectoryNotFoundException($"Scenario output directory '{outputDirectory}' does not exist.");
-        }
-
-        string[] candidates = Directory.GetFiles(
-            outputDirectory,
-            executableName,
-            SearchOption.AllDirectories);
-        return candidates.Length switch
-        {
-            1 => candidates[0],
-            0 => throw new FileNotFoundException($"{executableName} was not found under '{outputDirectory}'."),
-            _ => throw new InvalidOperationException($"Multiple {executableName} files were found under '{outputDirectory}'.")
-        };
+            projectName,
+            targetFramework,
+            "win-x64",
+            $"{projectName}.exe");
     }
 
     private static DirectoryInfo GetArtifactsDirectory()

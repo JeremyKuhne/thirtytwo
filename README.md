@@ -16,14 +16,15 @@ package or stable release. APIs may change without notice.
 ## Requirements
 
 - Windows
-- An x64 .NET SDK capable of targeting `net10.0-windows`
+- The x64 .NET 11 SDK to build for .NET 10 and .NET 11
+- The x64 .NET 10 and .NET 11 Desktop Runtimes to run tests for both targets
 
 ## Build and test
 
 ```pwsh
 dotnet restore
 dotnet build --configuration Release --no-restore
-dotnet test --configuration Release --no-build --report-trx
+dotnet test --configuration Release --no-build --max-parallel-test-modules 1 --report-trx
 ```
 
 The solution includes Win32 sample applications under `src/samples/`. Some

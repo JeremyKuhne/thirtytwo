@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <TargetFrameworks>$(WinUITargetFrameworks)</TargetFrameworks>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>..\..\samples\WinUI\ControlHost\app.manifest</ApplicationManifest>

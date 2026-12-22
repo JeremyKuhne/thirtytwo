@@ -52,7 +52,7 @@ public unsafe class CreateStdAccessibleObjectTests
         childCount.Should().Be(7);
 
         using BSTR description = default;
-        accessible.Pointer->get_accDescription((VARIANT)(int)PInvoke.CHILDID_SELF, &description).Should().Be(PInvoke.S_FALSE);
+        accessible.Pointer->get_accDescription((VARIANT)(int)PInvoke.CHILDID_SELF, &description).Should().Be(HRESULT.S_FALSE);
         accessible.Pointer->get_accDescription((VARIANT)(int)OBJECT_IDENTIFIER.OBJID_SYSMENU, &description).Succeeded.Should().BeTrue();
         description.ToStringAndFree().Should().Be("Contains commands to manipulate the window");
 

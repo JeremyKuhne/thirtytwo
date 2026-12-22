@@ -42,7 +42,8 @@ public sealed class XamlResourceDictionaryRegistry
         {
             _dictionaries.Add(dictionary);
             _registered.Add(dictionary);
-            IndexResources([.. dictionary], dictionary, _resourceOwners);
+            KeyValuePair<object, object>[] resources = [.. dictionary];
+            IndexResources(resources, dictionary, _resourceOwners);
         }
     }
 
@@ -77,7 +78,7 @@ public sealed class XamlResourceDictionaryRegistry
         get
         {
             _affinity.VerifyAccess();
-            return [.. _dictionaries];
+            return Array.AsReadOnly(_dictionaries.ToArray());
         }
     }
 

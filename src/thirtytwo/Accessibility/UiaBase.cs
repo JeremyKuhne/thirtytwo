@@ -36,7 +36,7 @@ public unsafe abstract class UiaBase :
 
     HRESULT IRawElementProviderSimple.Interface.GetPatternProvider(UIA_PATTERN_ID patternId, IUnknown** pRetVal)
     {
-        return PInvoke.E_NOTIMPL;
+        return HRESULT.E_NOTIMPL;
     }
 
     /// <summary>

@@ -35,7 +35,7 @@ public sealed class PresentationPowerRequest : DisposableBase.Finalizable
             _handle = Interop.PowerCreateRequest(&context);
         }
 
-        if (_handle == PInvoke.INVALID_HANDLE_VALUE)
+        if (_handle == HANDLE.INVALID_HANDLE_VALUE)
         {
             _handle = default;
             Error.ThrowLastError();

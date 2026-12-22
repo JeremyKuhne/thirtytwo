@@ -233,7 +233,7 @@ public unsafe class ClassPropertyDispatchAdapterTests
             lcid: 0,
             DISPATCH_FLAGS.DISPATCH_PROPERTYGET,
             parameters: null,
-            result: null).Should().Be(PInvoke.DISP_E_MEMBERNOTFOUND);
+            result: null).Should().Be(HRESULT.DISP_E_MEMBERNOTFOUND);
         GC.KeepAlive(target);
     }
 
@@ -352,7 +352,7 @@ public unsafe class ClassPropertyDispatchAdapterTests
             lcid: 0,
             DISPATCH_FLAGS.DISPATCH_PROPERTYGET,
             &parameters,
-            &result).Should().Be(PInvoke.DISP_E_BADPARAMCOUNT);
+            &result).Should().Be(HRESULT.DISP_E_BADPARAMCOUNT);
         GC.KeepAlive(target);
     }
 
@@ -378,7 +378,7 @@ public unsafe class ClassPropertyDispatchAdapterTests
             lcid: 0,
             DISPATCH_FLAGS.DISPATCH_PROPERTYGET,
             &parameters,
-            &result).Should().Be(PInvoke.DISP_E_NONAMEDARGS);
+            &result).Should().Be(HRESULT.DISP_E_NONAMEDARGS);
         GC.KeepAlive(target);
     }
 
@@ -397,13 +397,13 @@ public unsafe class ClassPropertyDispatchAdapterTests
             lcid: 0,
             DISPATCH_FLAGS.DISPATCH_PROPERTYPUT,
             &noArguments,
-            result: null).Should().Be(PInvoke.DISP_E_BADPARAMCOUNT);
+            result: null).Should().Be(HRESULT.DISP_E_BADPARAMCOUNT);
         adapter.Invoke(
             id,
             lcid: 0,
             DISPATCH_FLAGS.DISPATCH_PROPERTYPUT,
             &twoArguments,
-            result: null).Should().Be(PInvoke.DISP_E_BADPARAMCOUNT);
+            result: null).Should().Be(HRESULT.DISP_E_BADPARAMCOUNT);
         GC.KeepAlive(target);
     }
 
@@ -429,13 +429,13 @@ public unsafe class ClassPropertyDispatchAdapterTests
             lcid: 0,
             DISPATCH_FLAGS.DISPATCH_PROPERTYPUT,
             &missingName,
-            result: null).Should().Be(PInvoke.DISP_E_PARAMNOTFOUND);
+            result: null).Should().Be(HRESULT.DISP_E_PARAMNOTFOUND);
         adapter.Invoke(
             id,
             lcid: 0,
             DISPATCH_FLAGS.DISPATCH_PROPERTYPUT,
             &wrongName,
-            result: null).Should().Be(PInvoke.DISP_E_PARAMNOTFOUND);
+            result: null).Should().Be(HRESULT.DISP_E_PARAMNOTFOUND);
         target.ReadWrite.Should().Be(0);
     }
 

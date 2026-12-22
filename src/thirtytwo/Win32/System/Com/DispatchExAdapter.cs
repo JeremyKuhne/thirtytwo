@@ -27,8 +27,8 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
     /// <param name="grfdex">Resolution flags as defined by <see cref="IDispatchEx"/>.</param>
     /// <param name="pid">Receives the resolved DISPID on success.</param>
     /// <returns>
-    ///  <see cref="HRESULT.S_OK"/> on success, <see cref="PInvoke.DISP_E_UNKNOWNNAME"/> when not found,
-    ///  <see cref="PInvoke.E_NOTIMPL"/> when creation is requested, or an error HRESULT.
+    ///  <see cref="HRESULT.S_OK"/> on success, <see cref="HRESULT.DISP_E_UNKNOWNNAME"/> when not found,
+    ///  <see cref="HRESULT.E_NOTIMPL"/> when creation is requested, or an error HRESULT.
     /// </returns>
     public virtual HRESULT GetDispID(BSTR bstrName, uint grfdex, int* pid)
     {
@@ -39,10 +39,10 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
 
         HRESULT hr = _dispatch.GetIDsOfNames(IID.Empty(), (PWSTR*)bstrName.Value, 1, 0, pid);
 
-        if (hr == PInvoke.DISP_E_UNKNOWNNAME && (grfdex & PInvoke.fdexNameEnsure) != 0)
+        if (hr == HRESULT.DISP_E_UNKNOWNNAME && (grfdex & PInvoke.fdexNameEnsure) != 0)
         {
             // Can't create a new member.
-            return PInvoke.E_NOTIMPL;
+            return HRESULT.E_NOTIMPL;
         }
 
         return hr;
@@ -89,7 +89,7 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
     /// <param name="pgrfdex">Receives filtered capability flags.</param>
     /// <returns>
     ///  <see cref="HRESULT.S_OK"/> on success,
-    ///  <see cref="PInvoke.DISP_E_UNKNOWNNAME"/> when the member is not found, or an error HRESULT.
+    ///  <see cref="HRESULT.DISP_E_UNKNOWNNAME"/> when the member is not found, or an error HRESULT.
     /// </returns>
     public virtual HRESULT GetMemberProperties(int id, uint grfdexFetch, FDEX_PROP_FLAGS* pgrfdex)
     {
@@ -125,10 +125,10 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
         Debug.Assert(typeAttr->memidConstructor == PInvoke.MEMBERID_NIL);
         Debug.Assert(typeAttr->memidDestructor == PInvoke.MEMBERID_NIL);
 
-        HRESULT result = PInvoke.DISP_E_UNKNOWNNAME;
+        HRESULT result = HRESULT.DISP_E_UNKNOWNNAME;
 
         FUNCDESC* funcdesc;
-        for (uint i = 0; result == PInvoke.DISP_E_UNKNOWNNAME && i < functionCount; i++)
+        for (uint i = 0; result == HRESULT.DISP_E_UNKNOWNNAME && i < functionCount; i++)
         {
             hr = typeInfo.Pointer->GetFuncDesc(i, &funcdesc);
             if (hr.Failed)
@@ -186,7 +186,7 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
     /// <param name="id">Current DISPID or <see cref="PInvoke.DISPID_STARTENUM"/> to begin.</param>
     /// <param name="pid">Receives the next DISPID when found.</param>
     /// <returns>
-    ///  <see cref="HRESULT.S_OK"/> when a value is returned, <see cref="PInvoke.S_FALSE"/> at end of sequence,
+    ///  <see cref="HRESULT.S_OK"/> when a value is returned, <see cref="HRESULT.S_FALSE"/> at end of sequence,
     ///  or an error HRESULT.
     /// </returns>
     public virtual HRESULT GetNextDispID(uint grfdex, int id, int* pid)
@@ -248,7 +248,7 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
             next = id == currentId;
         }
 
-        return PInvoke.S_FALSE;
+        return HRESULT.S_FALSE;
     }
 
     /// <summary>
@@ -256,21 +256,21 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
     /// </summary>
     /// <param name="bstrName">Member name.</param>
     /// <param name="grfdex">Deletion flags.</param>
-    /// <returns><see cref="PInvoke.E_NOTIMPL"/>.</returns>
-    public virtual HRESULT DeleteMemberByName(BSTR bstrName, uint grfdex) => PInvoke.E_NOTIMPL;
+    /// <returns><see cref="HRESULT.E_NOTIMPL"/>.</returns>
+    public virtual HRESULT DeleteMemberByName(BSTR bstrName, uint grfdex) => HRESULT.E_NOTIMPL;
 
     /// <summary>
     ///  Deletes a member by DISPID.
     /// </summary>
     /// <param name="id">DISPID to delete.</param>
-    /// <returns><see cref="PInvoke.E_NOTIMPL"/>.</returns>
-    public virtual HRESULT DeleteMemberByDispID(int id) => PInvoke.E_NOTIMPL;
+    /// <returns><see cref="HRESULT.E_NOTIMPL"/>.</returns>
+    public virtual HRESULT DeleteMemberByDispID(int id) => HRESULT.E_NOTIMPL;
 
     /// <summary>
     ///  Gets the namespace parent object.
     /// </summary>
     /// <param name="ppunk">Receives the parent object pointer.</param>
-    /// <returns><see cref="PInvoke.E_NOTIMPL"/> when the operation is not supported.</returns>
+    /// <returns><see cref="HRESULT.E_NOTIMPL"/> when the operation is not supported.</returns>
     public virtual HRESULT GetNameSpaceParent(IUnknown** ppunk)
     {
         if (ppunk is null)
@@ -279,7 +279,7 @@ public unsafe class DispatchExAdapter(IDispatchCcw.Interface dispatch) : IDispat
         }
 
         *ppunk = null;
-        return PInvoke.E_NOTIMPL;
+        return HRESULT.E_NOTIMPL;
     }
 
     /// <summary>

@@ -19,7 +19,7 @@ public class BoundedTextReaderTests
         BoundedTextReader boundedReader = new(MaximumLength);
         boundedReader.ReadAsync(reader).GetAwaiter().GetResult();
 
-        boundedReader.Text.Should().HaveLength(MaximumLength);
+        boundedReader.GetText().Should().HaveLength(MaximumLength);
         boundedReader.Truncated.Should().BeTrue();
         stream.Position.Should().Be(stream.Length);
     }

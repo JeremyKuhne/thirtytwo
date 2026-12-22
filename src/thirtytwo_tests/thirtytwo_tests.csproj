@@ -7,6 +7,7 @@
     <RootNamespace>Windows</RootNamespace>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <OutputType>Exe</OutputType>
+    <WinUIHostTargetFramework>$(TargetFramework)$(WinUITargetPlatformVersion)</WinUIHostTargetFramework>
 
     <!-- Use the MSTest runner on the Microsoft Testing Platform.
          The new 'dotnet test' MTP experience is opted into via global.json. -->
@@ -17,7 +18,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="KlutzyNinja.Touki.TestSupport" PrivateAssets="all" />
     <PackageReference Include="MSTest" />
     <PackageReference Include="coverlet.collector">
@@ -31,11 +32,14 @@
     <ProjectReference Include="..\samples\WinUI\ControlHost\ControlHost.csproj"
                       PrivateAssets="all"
                       ReferenceOutputAssembly="false"
-                      SkipGetTargetFrameworkProperties="true" />
+                      SkipGetTargetFrameworkProperties="true"
+                      SetTargetFramework="TargetFramework=$(WinUIHostTargetFramework)" />
     <ProjectReference Include="..\thirtytwo.winui_tests\IntegrationHost\IntegrationHost.csproj"
-              PrivateAssets="all"
-              ReferenceOutputAssembly="false"
-              SkipGetTargetFrameworkProperties="true" />
+                      PrivateAssets="all"
+                      ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true"
+                      SetTargetFramework="TargetFramework=$(WinUIHostTargetFramework)" />
+    <AssemblyMetadata Include="WinUIHostTargetFramework" Value="$(WinUIHostTargetFramework)" />
   </ItemGroup>
 
   <ItemGroup>

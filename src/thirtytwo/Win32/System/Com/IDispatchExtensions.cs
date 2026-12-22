@@ -36,7 +36,7 @@ public static unsafe class IDispatchExtensions
             fixed (int* i = ids)
             {
                 HRESULT hr = dispatch.GetIDsOfNames(IID.Empty(), (PWSTR*)(char**)namesArg, (uint)names.Length, lcid: 0, i);
-                if (hr.Failed && hr != PInvoke.DISP_E_UNKNOWNNAME)
+                if (hr.Failed && hr != HRESULT.DISP_E_UNKNOWNNAME)
                 {
                     hr.ThrowOnFailure();
                 }
@@ -62,7 +62,7 @@ public static unsafe class IDispatchExtensions
             {
                 PWSTR* p = (PWSTR*)n;
                 HRESULT hr = dispatch.GetIDsOfNames(IID.Empty(), (PWSTR*)&p, 1, lcid: 0, &id);
-                if (hr.Failed && hr != PInvoke.DISP_E_UNKNOWNNAME)
+                if (hr.Failed && hr != HRESULT.DISP_E_UNKNOWNNAME)
                 {
                     hr.ThrowOnFailure();
                 }
