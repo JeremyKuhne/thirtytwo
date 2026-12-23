@@ -114,12 +114,23 @@ internal sealed class WinUIIntegrationRunner
 
         try
         {
-            Task first = await Task.WhenAny(exitTask, outputReader.Ready, timeoutTask, cancellationTask).ConfigureAwait(false);
+            Task first = await Task.WhenAny(
+                exitTask,
+                outputReader.Ready,
+                outputReader.ProtocolFailure,
+                timeoutTask,
+                cancellationTask).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
             if (first == timeoutTask)
             {
                 timedOut = true;
+            }
+            else if (first == outputReader.ProtocolFailure)
+            {
+                // If the ready event was the invalid one, the scenario would wait for a reply that never comes.
+                captureFailure = new InvalidOperationException(
+                    $"The event protocol failed: {await outputReader.ProtocolFailure.ConfigureAwait(false)}");
             }
             else if (first == outputReader.Ready)
             {
@@ -131,6 +142,7 @@ internal sealed class WinUIIntegrationRunner
 
                     // The scenario waits for this so that it can't close its window while it is being inspected.
                     process.StandardInput.WriteLine();
+                    process.StandardInput.Close();
 
                     switch (scenario)
                     {

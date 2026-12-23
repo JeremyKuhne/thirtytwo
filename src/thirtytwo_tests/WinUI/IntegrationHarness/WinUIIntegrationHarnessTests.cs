@@ -189,6 +189,30 @@ public class WinUIIntegrationHarnessTests
         }
     }
 
+    [TestMethod]
+    [Timeout(45_000)]
+    public void RunAsync_InvalidOutputBeforeReady_ReportsProtocolFailureWithoutTimingOut()
+    {
+        // The command prompt writes a banner, which isn't a valid event, then waits for input.
+        string executable = Environment.GetEnvironmentVariable("COMSPEC") ?? "cmd.exe";
+        string artifactRoot = Path.Join(Path.GetTempPath(), $"WinUIIntegrationHarness-{Guid.NewGuid():N}");
+        try
+        {
+            WinUIIntegrationResult result = new WinUIIntegrationRunner(executable, artifactRoot)
+                .RunAsync(WinUIIntegrationScenario.Startup, s_startupTimeout)
+                .GetAwaiter()
+                .GetResult();
+
+            result.TimedOut.Should().BeFalse();
+            result.DiagnosticMessage.Should().Contain("The event protocol failed: Invalid JSON");
+            AssertProcessExited(result.ProcessId);
+        }
+        finally
+        {
+            Directory.Delete(artifactRoot, recursive: true);
+        }
+    }
+
     private WinUIIntegrationRunner CreateRunner()
         => new();
 
