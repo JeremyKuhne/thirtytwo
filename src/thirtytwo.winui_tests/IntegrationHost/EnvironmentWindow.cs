@@ -53,7 +53,7 @@ internal sealed class EnvironmentWindow : Window
     {
         _reporter = reporter;
         Execute(scenario);
-        reporter.Write("ready", Handle);
+        reporter.WriteReady(Handle);
 
         if (!Dispatcher.TryPost(() =>
             {
