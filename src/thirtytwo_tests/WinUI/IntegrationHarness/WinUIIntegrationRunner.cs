@@ -78,6 +78,7 @@ internal sealed class WinUIIntegrationRunner
             FileName = scenarioExecutable,
             WorkingDirectory = Path.GetDirectoryName(scenarioExecutable)!,
             UseShellExecute = false,
+            RedirectStandardInput = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true
@@ -127,6 +128,10 @@ internal sealed class WinUIIntegrationRunner
                 {
                     WindowHandleValidation.Validate(ready.WindowHandle, processId, ready.ThreadId);
                     windowHandles = CaptureWindowHandles(ready.WindowHandle, processId);
+
+                    // The scenario waits for this so that it can't close its window while it is being inspected.
+                    process.StandardInput.WriteLine();
+
                     switch (scenario)
                     {
                         case WinUIIntegrationScenario.UiaTree:
@@ -546,7 +551,7 @@ internal sealed class WinUIIntegrationRunner
         return handles;
     }
 
-    private static string GetScenarioName(WinUIIntegrationScenario scenario) => scenario switch
+    internal static string GetScenarioName(WinUIIntegrationScenario scenario) => scenario switch
     {
         WinUIIntegrationScenario.Startup => "startup",
         WinUIIntegrationScenario.UiaTree => "uia-tree",
@@ -582,7 +587,7 @@ internal sealed class WinUIIntegrationRunner
         _ => throw new ArgumentOutOfRangeException(nameof(scenario))
     };
 
-    private static string FindScenarioExecutable(WinUIIntegrationScenario scenario)
+    internal static string FindScenarioExecutable(WinUIIntegrationScenario scenario)
         => scenario <= WinUIIntegrationScenario.RawScrolling
             ? GetExecutablePath("ControlHost")
             : GetExecutablePath("IntegrationHost");
