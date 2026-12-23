@@ -1,5 +1,18 @@
 The attached notices are provided for information only.
 
+CPU Monitor sample: PawnIO IntelMSR module
+----------------------------------------
+
+The optional sample acquisition step obtains IntelMSR.bin from PawnIO.Modules
+0.2.11, copyright namazso and contributors, licensed LGPL-2.1-or-later.
+Published CPU Monitor output includes the full license as
+PawnIO-Modules-COPYING.txt and corresponding source as PawnIO-Modules-Source.zip.
+The module is a separate file, not embedded or statically linked.
+No PawnIO kernel driver is distributed or installed by this repository.
+
+Module and source release:
+https://github.com/namazso/PawnIO.Modules/releases/tag/0.2.11
+
 License notice for .NET Runtime
 -------------------------------
 

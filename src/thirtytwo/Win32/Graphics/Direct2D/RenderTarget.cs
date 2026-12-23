@@ -153,6 +153,52 @@ public unsafe class RenderTarget : Resource, IPointer<ID2D1RenderTarget>
         return *(SizeF*)&size;
     }
 
+    /// <summary>
+    ///  Sets the finite positive DPI used to convert DIPs to target pixels.
+    /// </summary>
+    /// <param name="dpi">The horizontal and vertical DPI.</param>
+    public void SetDpi(float dpi)
+    {
+        ObjectDisposedException.ThrowIf(Pointer is null, this);
+        if (!float.IsFinite(dpi) || dpi <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(dpi));
+        }
+
+        Pointer->SetDpi(dpi, dpi);
+        GC.KeepAlive(this);
+    }
+
+    /// <summary>
+    ///  Clips subsequent drawing to a rectangle in DIPs.
+    /// </summary>
+    /// <param name="bounds">The clipping bounds.</param>
+    public void PushAxisAlignedClip(RectangleF bounds)
+    {
+        ObjectDisposedException.ThrowIf(Pointer is null, this);
+        if (!float.IsFinite(bounds.X) || !float.IsFinite(bounds.Y)
+            || !float.IsFinite(bounds.Width) || !float.IsFinite(bounds.Height)
+            || !float.IsFinite(bounds.Right) || !float.IsFinite(bounds.Bottom)
+            || bounds.Width < 0 || bounds.Height < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(bounds));
+        }
+
+        D2D_RECT_F rectangle = bounds;
+        Pointer->PushAxisAlignedClip(&rectangle, D2D1_ANTIALIAS_MODE.D2D1_ANTIALIAS_MODE_ALIASED);
+        GC.KeepAlive(this);
+    }
+
+    /// <summary>
+    ///  Removes the most recently pushed rectangular clip.
+    /// </summary>
+    public void PopAxisAlignedClip()
+    {
+        ObjectDisposedException.ThrowIf(Pointer is null, this);
+        Pointer->PopAxisAlignedClip();
+        GC.KeepAlive(this);
+    }
+
     /// <inheritdoc cref="ID2D1RenderTarget.DrawTextLayout(D2D_POINT_2F, IDWriteTextLayout*, ID2D1Brush*, D2D1_DRAW_TEXT_OPTIONS)"/>
     public void DrawTextLayout(
         PointF origin,

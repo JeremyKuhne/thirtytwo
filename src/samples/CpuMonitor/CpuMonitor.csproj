@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <PublishTrimmed>true</PublishTrimmed>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Win32Manifest>app.manifest</Win32Manifest>
+    <SensorModuleDirectory>$(RepoDir)artifacts\cpu-monitor\pawnio-0.2.11</SensorModuleDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\thirtytwo\thirtytwo.csproj" />
+    <Content Include="$(SensorModuleDirectory)\IntelMSR.bin" Link="IntelMSR.bin"
+             Condition="Exists('$(SensorModuleDirectory)\IntelMSR.bin')"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(SensorModuleDirectory)\COPYING" Link="PawnIO-Modules-COPYING.txt"
+             Condition="Exists('$(SensorModuleDirectory)\COPYING')"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(SensorModuleDirectory)\source.zip" Link="PawnIO-Modules-Source.zip"
+             Condition="Exists('$(SensorModuleDirectory)\source.zip')"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="README.md" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckSensorModule" BeforeTargets="PrepareForPublish">
+    <Error Condition="!Exists('$(SensorModuleDirectory)\IntelMSR.bin') Or !Exists('$(SensorModuleDirectory)\COPYING') Or !Exists('$(SensorModuleDirectory)\source.zip')"
+           Text="Acquire the signed sensor module first: pwsh -File eng\Get-CpuMonitorSensorModule.ps1" />
+  </Target>
+</Project>

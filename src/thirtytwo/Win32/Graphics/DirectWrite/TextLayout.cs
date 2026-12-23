@@ -58,6 +58,19 @@ public unsafe class TextLayout : DirectDrawBase<IDWriteTextLayout>
     {
     }
 
+    /// <summary>
+    ///  Measures the laid-out text, including trailing whitespace.
+    /// </summary>
+    /// <returns>The text width and height in DIPs.</returns>
+    public SizeF Measure()
+    {
+        ObjectDisposedException.ThrowIf(Pointer is null, this);
+        DWRITE_TEXT_METRICS metrics;
+        Pointer->GetMetrics(&metrics).ThrowOnFailure();
+        GC.KeepAlive(this);
+        return new(metrics.widthIncludingTrailingWhitespace, metrics.height);
+    }
+
     private static IDWriteTextLayout* Create(
         string text,
         TextFormat format,

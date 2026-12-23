@@ -74,7 +74,17 @@ public unsafe class TextFormat : DirectDrawBase<IDWriteTextFormat>
     ///   failing <c>HRESULT</c>.
     ///  </para>
     /// </remarks>
-    public TextFormat(HFONT hfont, DrawTextFormat format) : this(Create(hfont.GetLogicalFont()))
+    public TextFormat(HFONT hfont, DrawTextFormat format) : this(hfont, format, 96)
+    {
+    }
+
+    /// <summary>
+    ///  Creates a text format from a GDI font, converting physical font metrics to DIPs at the supplied DPI.
+    /// </summary>
+    /// <param name="hfont">The GDI font handle.</param>
+    /// <param name="format">Alignment and wrapping flags.</param>
+    /// <param name="dpi">The finite positive DPI at which the GDI font was created.</param>
+    public TextFormat(HFONT hfont, DrawTextFormat format, float dpi) : this(Create(hfont.GetLogicalFont(), dpi))
     {
         bool rtl = format.HasFlag(DrawTextFormat.RightToLeftReading);
         TextAlignment = format.HasFlag(DrawTextFormat.Center)
@@ -95,8 +105,13 @@ public unsafe class TextFormat : DirectDrawBase<IDWriteTextFormat>
         }
     }
 
-    private static IDWriteTextFormat* Create(in LOGFONTW logfont)
+    private static IDWriteTextFormat* Create(in LOGFONTW logfont, float dpi = 96)
     {
+        if (!float.IsFinite(dpi) || dpi <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(dpi));
+        }
+
         string locale = Application.GetUserDefaultLocaleName();
 
         using ComScope<IDWriteFont> font = new(null);
@@ -153,7 +168,7 @@ public unsafe class TextFormat : DirectDrawBase<IDWriteTextFormat>
 
         return Create(
             name,
-            fontSize,
+            fontSize * (96 / dpi),
             (FontWeight)font.Pointer->GetWeight(),
             (FontStyle)font.Pointer->GetStyle(),
             (FontStretch)font.Pointer->GetStretch(),
