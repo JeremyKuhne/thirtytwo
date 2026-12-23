@@ -14,6 +14,14 @@ public partial class RichEditControl : EditBase
 {
     private static readonly WindowClass s_richEditClass;
 
+    // RichEdit isn't safe when multiple threads set fonts at once. Controls can lose their text layout and report no
+    // lines, and the process can crash. SetFontSynchronized uses this to set one font at a time where it can.
+    private static readonly Mutex s_setFontMutex = new();
+
+    // Setting a font normally takes far less time than this, but can take longer in documents with millions of
+    // characters. Waiting threads then continue without the lock. See SetFontSynchronized for why the wait is limited.
+    private const uint SetFontTimeoutMilliseconds = 1000;
+
     static RichEditControl()
     {
         // Ensure RichEdit 4.1 is loaded
@@ -52,6 +60,46 @@ public partial class RichEditControl : EditBase
             parameters)
     {
         ApplyApplicationColors();
+    }
+
+    /// <inheritdoc/>
+    protected override LRESULT WindowProcedure(HWND window, MessageType message, WPARAM wParam, LPARAM lParam)
+        => message == MessageType.SetFont
+            ? SetFontSynchronized(window, wParam, lParam)
+            : base.WindowProcedure(window, message, wParam, lParam);
+
+    private LRESULT SetFontSynchronized(HWND window, WPARAM wParam, LPARAM lParam)
+    {
+        // RichEdit can synchronously call its parent while setting the font, such as to notify it or to paint behind a
+        // transparent control. If the parent is on another thread that is waiting for the lock that would deadlock, so
+        // don't take the lock. Code that the parent runs on this thread could also wait for another thread, so limit
+        // the wait and continue without the lock rather than risk never returning.
+        //
+        // Managed waits dispatch sent messages on an STA thread. If one of those set this control's font, the older
+        // font would then replace the newer one. Wait on the native handle, as that doesn't dispatch messages.
+        bool lockTaken = !IsParentOnAnotherThread(window)
+            && PInvoke.WaitForSingleObject(
+                (HANDLE)s_setFontMutex.SafeWaitHandle.DangerousGetHandle(),
+                SetFontTimeoutMilliseconds) is WAIT_EVENT.WAIT_OBJECT_0 or WAIT_EVENT.WAIT_ABANDONED;
+        try
+        {
+            return base.WindowProcedure(window, MessageType.SetFont, wParam, lParam);
+        }
+        finally
+        {
+            if (lockTaken)
+            {
+                s_setFontMutex.ReleaseMutex();
+            }
+        }
+    }
+
+    private static unsafe bool IsParentOnAnotherThread(HWND window)
+    {
+        // Unlike GetParent, this also returns the owner of an overlapped window, which RichEdit treats as its parent.
+        HWND parent = (HWND)window.GetWindowLong(WINDOW_LONG_PTR_INDEX.GWLP_HWNDPARENT);
+        return !parent.IsNull
+            && PInvoke.GetWindowThreadProcessId(parent, null) != PInvoke.GetWindowThreadProcessId(window, null);
     }
 
     /// <inheritdoc/>

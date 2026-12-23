@@ -444,56 +444,77 @@ public unsafe partial class Window : ComponentBase, IHandle<HWND>, ILayoutHandle
                 break;
         }
 
-        // Let attached handlers have a chance to deal with the message.
-        bool handled = InvokeHandlers(out LRESULT result);
-
-        // Handle messages that we need to update state or invoke virtuals on.
-        switch (message)
+        bool completed = false;
+        try
         {
-            case Interop.WM_NCDESTROY:
-                lock (_lock)
-                {
-                    // This should be the final message. Track that we've been destroyed so we know we don't have
-                    // to manually clean up.
+            // Let attached handlers have a chance to deal with the message.
+            bool handled = InvokeHandlers(out LRESULT result);
 
-                    bool success = s_windows.TryRemove(Handle, out _);
-                    Debug.Assert(success);
-                    _handle = default;
-                    _destroyed = true;
-                }
-
-                break;
-
-            case Interop.WM_SIZE:
-                Size size = new(lParam.LOWORD, lParam.HIWORD);
-                OnSize(size);
-                break;
-
-            case Interop.WM_PAINT:
-                OnPaint();
-                break;
-        }
-
-        if (!handled)
-        {
-            // Not marked as handled, call the virtual method to allow for "normal" processing.
-            result = WindowProcedure(window, (MessageType)message, wParam, lParam);
-        }
-
-        if (message == PInvoke.WM_PAINT && IsDirect2dEnabled())
-        {
-            _renderTarget.EndDraw(out bool recreateTarget);
-            if (recreateTarget)
+            // Handle messages that we need to update state or invoke virtuals on.
+            switch (message)
             {
-                _renderTarget.Dispose();
-                _renderTarget = null;
-                UpdateRenderTarget(window, this.GetClientRectangle().Size);
-            }
-        }
+                case Interop.WM_NCDESTROY:
+                    lock (_lock)
+                    {
+                        // This should be the final message. Track that we've been destroyed so we know we don't have
+                        // to manually clean up.
 
-        // Ensure we're not collected while we're processing a message.
-        GC.KeepAlive(this);
-        return result;
+                        bool success = s_windows.TryRemove(Handle, out _);
+                        Debug.Assert(success);
+                        _handle = default;
+                        _destroyed = true;
+                    }
+
+                    break;
+
+                case Interop.WM_SIZE:
+                    Size size = new(lParam.LOWORD, lParam.HIWORD);
+                    OnSize(size);
+                    break;
+
+                case Interop.WM_PAINT:
+                    OnPaint();
+                    break;
+            }
+
+            if (!handled)
+            {
+                // Not marked as handled, call the virtual method to allow for "normal" processing.
+                result = WindowProcedure(window, (MessageType)message, wParam, lParam);
+            }
+
+            completed = true;
+            return result;
+        }
+        finally
+        {
+            if (message == PInvoke.WM_PAINT && !Disposed && !Handle.IsNull && _renderTarget is { } target)
+            {
+                try
+                {
+                    target.EndDraw(out bool recreateTarget);
+                    if (recreateTarget)
+                    {
+                        target.Dispose();
+                        _renderTarget = null;
+
+                        // If painting failed, leave the target null. The next paint recreates it, where a
+                        // failure can be reported.
+                        if (completed)
+                        {
+                            UpdateRenderTarget(window, this.GetClientRectangle().Size);
+                        }
+                    }
+                }
+                catch (Exception) when (!completed)
+                {
+                    // Painting already failed. Don't replace the original exception with a secondary failure.
+                }
+            }
+
+            // Ensure we're not collected while we're processing a message.
+            GC.KeepAlive(this);
+        }
 
         bool InvokeHandlers(out LRESULT result)
         {
@@ -1054,8 +1075,10 @@ public unsafe partial class Window : ComponentBase, IHandle<HWND>, ILayoutHandle
         {
             _backgroundBrush.Dispose();
             _controlBackgroundBrush.Dispose();
+
+            // WM_SETFONT borrows shared defaults and caller fonts; only fonts created by
+            // SetFont or DPI scaling are owned here.
             _lastCreatedFont.Dispose();
-            _font.Dispose();
             _renderTarget?.Dispose();
         }
     }
