@@ -40,6 +40,7 @@ CreateCompatibleDC
 CreateDispTypeInfo
 CreateEllipticRgn
 CreateErrorInfo
+CreateFile
 CreateFont
 CreateFontIndirect
 CreatePen
@@ -56,6 +57,7 @@ D2DERR_RECREATE_TARGET
 DeactivateActCtx
 DefWindowProc
 DeleteDC
+DeviceIoControl
 DestroyIcon
 DestroyWindow
 DISP_E_*
@@ -91,6 +93,8 @@ EndPaint
 EnumChildWindows
 EnumThreadWindows
 ES_*
+EVENT_OBJECT_DESCRIPTIONCHANGE
+EVENT_OBJECT_NAMECHANGE
 ExtractIconEx
 FACILITY_CODE
 fdex*
@@ -142,6 +146,7 @@ GdipSetSmoothingMode
 GET_MODULE_HANDLE_EX_FLAG*
 GET_STOCK_OBJECT_FLAGS
 GetActiveWindow
+GetActiveProcessorGroupCount
 GetAncestor
 GetAwarenessFromDpiAwarenessContext
 GetBkColor
@@ -175,6 +180,8 @@ GetLocalTime
 GetMapMode
 GetMessage
 GetModuleHandleEx
+GetNamedPipeClientProcessId
+GetMonitorInfo
 GetNextDlgTabItem
 GetObject
 GetObjectType
@@ -187,6 +194,7 @@ GetROP2
 GetStockObject
 GetSysColor
 GetSysColorBrush
+GetSystemTimes
 GetTextColor
 GetThreadDpiAwarenessContext
 GetThreadLocale
@@ -217,6 +225,7 @@ HIGHCONTRASTW
 HIGHCONTRASTW_FLAGS
 HKEY_*
 HRESULT
+HTTRANSPARENT
 HWND_MESSAGE
 HWND_BOTTOM
 HWND_NOTOPMOST
@@ -232,6 +241,11 @@ IConnectionPoint
 IConnectionPointContainer
 ICreateErrorInfo
 ID2D1Factory
+ID2D1GeometrySink
+ID2D1Mesh
+ID2D1PathGeometry
+ID2D1StrokeStyle
+ID2D1TessellationSink
 IDC_*
 IDI_*
 IDispatch
@@ -295,6 +309,7 @@ LOCALE_NAME_MAX_LENGTH
 LocalFree
 LOGFONTW
 LPtoDP
+LresultFromObject
 LsaNtStatusToWinError
 MapDialogRect
 MapVirtualKey
@@ -304,11 +319,13 @@ MessageBeep
 MessageBoxEx
 METHODDATA
 MODIFIERKEYS_FLAGS
+MonitorFromPoint
 MoveToEx
 MoveWindow
 MSGF_*
 MulDiv
 NAVDIR_*
+NotifyWinEvent
 NtQuerySystemInformation
 NTSTATUS
 OBJ_TYPE
@@ -390,6 +407,7 @@ SetPolyFillMode
 SetROP2
 SetTextColor
 SetThreadDpiAwarenessContext
+SetThreadGroupAffinity
 SetViewportExtEx
 SetViewportOrgEx
 SetWindowExtEx
@@ -419,6 +437,7 @@ SYSTEM_PROCESS_INFORMATION
 SYSTEM_THREAD_INFORMATION
 TaskDialogIndirect
 TD_*
+TrackMouseEvent
 TranslateMessage
 TYPE_E_ELEMENTNOTFOUND
 TYPE_E_LIBNOTREGISTERED

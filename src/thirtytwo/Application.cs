@@ -24,6 +24,7 @@ public static unsafe partial class Application
     internal const uint DispatcherWakeMessage = Interop.WM_APP + 1;
 
     private static ActivationContext? s_visualStylesContext;
+    private static readonly Lock s_direct2dFactoryLock = new();
     private static Direct2dFactory? s_direct2dFactory;
     private static DirectWriteFactory? s_directWriteFactory;
     private static DirectWriteGdiInterop? s_directWriteGdiInterop;
@@ -376,7 +377,16 @@ public static unsafe partial class Application
     }
 
     /// <inheritdoc cref="Win32.Graphics.Direct2D.Direct2dFactory"/>
-    public static Direct2dFactory Direct2dFactory => s_direct2dFactory ??= new();
+    public static Direct2dFactory Direct2dFactory
+    {
+        get
+        {
+            lock (s_direct2dFactoryLock)
+            {
+                return s_direct2dFactory ??= new();
+            }
+        }
+    }
 
     /// <summary>
     ///  Factory that is used to create DirectWrite resources.

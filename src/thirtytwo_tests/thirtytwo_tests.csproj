@@ -43,6 +43,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- A self-contained sample executable cannot be referenced by this framework-dependent test host. -->
+    <Compile Include="..\samples\CpuMonitor\CpuUtilization.cs" Link="CpuMonitorSample\CpuUtilization.cs" />
+    <Compile Include="..\samples\CpuMonitor\IntelPackageTemperature.cs" Link="CpuMonitorSample\IntelPackageTemperature.cs" />
+    <Compile Include="..\samples\CpuMonitor\SampleOptions.cs" Link="CpuMonitorSample\SampleOptions.cs" />
+    <Compile Include="..\samples\CpuMonitor\SampleMode.cs" Link="CpuMonitorSample\SampleMode.cs" />
+    <Compile Include="..\samples\CpuMonitor\ReadingStatus.cs" Link="CpuMonitorSample\ReadingStatus.cs" />
+    <Compile Include="..\samples\CpuMonitor\TelemetryReading.cs" Link="CpuMonitorSample\TelemetryReading.cs" />
+    <Compile Include="..\samples\CpuMonitor\TelemetrySnapshot.cs" Link="CpuMonitorSample\TelemetrySnapshot.cs" />
+    <Compile Include="..\samples\CpuMonitor\ValidationData.cs" Link="CpuMonitorSample\ValidationData.cs" />
+    <Compile Include="..\samples\CpuMonitor\ElevationRelay.cs" Link="CpuMonitorSample\ElevationRelay.cs" />
+    <Compile Include="..\samples\CpuMonitor\RelaunchResult.cs" Link="CpuMonitorSample\RelaunchResult.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
   </ItemGroup>
