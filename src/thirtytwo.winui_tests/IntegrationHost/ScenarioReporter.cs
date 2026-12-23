@@ -24,4 +24,19 @@ internal sealed unsafe class ScenarioReporter(EnvironmentScenario scenario)
         Console.Out.WriteLine(JsonSerializer.Serialize(scenarioEvent, s_jsonOptions));
         Console.Out.Flush();
     }
+
+    /// <summary>
+    ///  Reports that <paramref name="window"/> is ready, then waits for the harness to inspect it.
+    /// </summary>
+    internal void WriteReady(HWND window)
+    {
+        Write("ready", window);
+
+        // The harness inspects the window when it sees this event, then writes a line to standard input. Without the
+        // wait, scenarios that close their own window could do so first. Don't wait when run from a console.
+        if (Console.IsInputRedirected)
+        {
+            Console.In.ReadLine();
+        }
+    }
 }

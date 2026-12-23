@@ -133,7 +133,7 @@ internal static unsafe class Program
         {
             PInvoke.ShowWindow(window, SHOW_WINDOW_CMD.SW_SHOWDEFAULT);
             PInvoke.UpdateWindow(window);
-            s_reporter?.Write("ready", window);
+            s_reporter?.WriteReady(window);
             s_airspaceScenario?.Start();
             s_scrollingScenario?.Start();
 
